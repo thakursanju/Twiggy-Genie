@@ -176,6 +176,42 @@ export function createApp(options: { db: AppDatabase; commerce?: CommerceService
     }
   });
 
+  // ---- M1: Standard Sign Up & Log In (non-blocking for eval contract) ----
+  app.post("/api/auth/signup", (req, res, next) => {
+    try {
+      const body = z
+        .object({
+          email: z.string().email().max(120),
+          password: z.string().min(6).max(128),
+          diet: DietSchema.default("veg"),
+          allergens: z.array(z.string().min(1).max(64)).default([]),
+          city: z.string().min(2).max(64).default("Bengaluru"),
+          budget: z.number().positive().max(100000).optional(),
+          address: z.string().max(250).optional(),
+        })
+        .parse(req.body ?? {});
+      const result = commerce.signupAccount(body);
+      res.status(201).json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post("/api/auth/login", (req, res, next) => {
+    try {
+      const body = z
+        .object({
+          email: z.string().email().max(120),
+          password: z.string().min(1).max(128),
+        })
+        .parse(req.body ?? {});
+      const result = commerce.loginAccount(body.email, body.password);
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.post("/api/auth/logout", requireAuth, (req, res) => {
     if (req.bearerToken) commerce.revokeToken(req.bearerToken);
     res.json({ ok: true });
