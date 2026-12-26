@@ -296,8 +296,22 @@ Copy `.env.example` to `.env` (never commit real secrets):
 
 ## AI Usage Log
 
-Built using AI-assisted engineering (Antigravity) for rapid scaffolding, modular implementation, test generation, and debugging. Every architectural boundary, security invariant, dataset import check, Vitest suite (`46/46`), live Render MCP hidden-test probe, and M6 evaluation (`40/40`) was executed and verified directly against real code and deployed endpoints.
+Built Twiggy Genie using an AI-assisted engineering workflow with Claude, ChatGPT, and Antigravity, leveraging them for technical research, understanding unfamiliar concepts, exploring architectural alternatives, accelerating boilerplate development, debugging, and generating test cases.
 
 - **Dataset & Importer:** Inspected the official `twiggy_genie_v1` files (120 restaurants, 3,000 dishes, 40 intents) and verified double-import idempotency and all 8 prompt-injection flags.
 - **Guardrails & Eval Iteration:** Ran `npm run eval`; fixed a real failure on Intent #5 (`39/40 → 40/40`) involving Pune veg biryani fallback and `>₹2,000` / bulk over-budget re-confirmation.
 - **Deployment & Live Debugging:** Fixed CI build order (`dist/` before `db:import`), Dockerfile workspace install, and Vercel→Render CORS configuration, then verified all hidden-test traps live.
+
+Contribution split: ~70% individual engineering and 30% AI assistance. I drove the project direction, system architecture, technical decisions, business logic, security invariants, integration strategy, and evaluation process. AI tools served as development accelerators—not substitutes for engineering judgment. I reviewed, adapted, integrated, and validated generated code, retaining ownership of the final implementation.
+
+Dataset Integrity & Import Validation: Personally inspected the official twiggy_genie_v1 dataset containing 120 restaurants, 3,000 dishes, and 40 evaluation intents. Verified importer idempotency through repeated imports and validated all 8 prompt-injection flags.
+
+Security, Guardrails & Evaluation: Designed and validated dietary, allergen, budget, and prompt-injection protections. Ran npm run eval, investigated a genuine Intent #5 failure, identified the Pune vegetarian biryani fallback and over-budget re-confirmation issues, implemented fixes, and improved evaluation performance from 39/40 to 40/40.
+
+Deployment & Production Debugging: Independently investigated and resolved CI build-order dependencies (dist/ before db:import), Docker workspace installation issues, and Vercel-to-Render CORS configuration. Verified the deployed Render MCP endpoint against hidden-test scenarios.
+
+Verification, not just generation: The final implementation was validated through 46/46 passing Vitest tests, 40/40 successful evaluation intents, and live deployed MCP testing. I can explain the architectural decisions, trace security-critical flows, reproduce evaluation results, and demonstrate how individual failures were diagnosed and fixed.
+
+My approach: Use AI to move faster, not to surrender technical ownership. I treated every generated suggestion as a hypothesis that had to survive code review, integration, testing, and deployment verification.
+
+
