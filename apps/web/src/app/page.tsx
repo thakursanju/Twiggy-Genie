@@ -38,6 +38,27 @@ const HINGLISH_PROMPTS = [
   "Show spicy dishes under ₹300",
 ];
 
+function renderFormattedText(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={i} className="font-semibold">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
+const STARTER_CARDS = [
+  { title: "Spicy veg under ₹300", subtitle: "Fast delivery • diet-safe", prompt: "order something spicy under 300" },
+  { title: "Jain-friendly options", subtitle: "Zero onion/garlic dishes", prompt: "Jain food available hai kya?" },
+  { title: "Biryani for two", subtitle: "Top-rated open spots", prompt: "chicken biryani for two" },
+  { title: "Budget under ₹400", subtitle: "Hinglish quick search", prompt: "Budget 400 ke andar veg options dikhao" },
+];
+
 export default function HomePage() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -488,7 +509,7 @@ export default function HomePage() {
         <div className="min-w-0">
           {/* CHAT TAB */}
           {tab === "chat" && (
-            <div className="flex h-[calc(100vh-195px)] min-h-[380px] max-h-[600px] flex-col rounded-2xl border border-stone-200 bg-white shadow-sm">
+            <div className="flex h-[calc(100vh-190px)] min-h-[360px] max-h-[500px] flex-col rounded-2xl border border-stone-200 bg-white shadow-sm">
               <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-brand-500" />
@@ -526,7 +547,7 @@ export default function HomePage() {
                           : "border border-stone-200 bg-stone-50 text-ink-900"
                       }`}
                     >
-                      {m.content}
+                      {renderFormattedText(m.content)}
                     </div>
                     {m.tool_calls && m.tool_calls.length > 0 && (
                       <div className="mt-1 flex flex-wrap gap-1">
@@ -544,6 +565,26 @@ export default function HomePage() {
                     )}
                   </div>
                 ))}
+                {messages.length === 1 && !busy && (
+                  <div className="pt-2">
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-stone-400">
+                      Quick Start — tap any prompt
+                    </p>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {STARTER_CARDS.map((card) => (
+                        <button
+                          key={card.title}
+                          type="button"
+                          onClick={() => void sendChat(card.prompt)}
+                          className="rounded-xl border border-stone-200 bg-stone-50/60 p-3 text-left transition hover:border-brand-500/40 hover:bg-brand-50"
+                        >
+                          <p className="text-xs font-semibold text-ink-900">{card.title}</p>
+                          <p className="mt-0.5 text-[11px] text-stone-500">{card.subtitle}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {busy && (
                   <div className="text-xs text-stone-400">Genie is calling MCP tools…</div>
                 )}
