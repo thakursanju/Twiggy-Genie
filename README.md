@@ -4,7 +4,8 @@ Production-quality, evaluation-ready AI food-ordering platform built on the **Mo
 
 ## Live Deployment
 
-- **Backend API:** https://twiggy-genie-api-y6jc.onrender.com
+- **Web App (Vercel):** https://twiggy-genie-hazel-nu.vercel.app
+- **Backend API (Render):** https://twiggy-genie-api-y6jc.onrender.com
 - **Health Check:** https://twiggy-genie-api-y6jc.onrender.com/health
 - **MCP Streamable HTTP Endpoint:** `https://twiggy-genie-api-y6jc.onrender.com/mcp`
 
