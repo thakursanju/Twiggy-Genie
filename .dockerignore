@@ -1,0 +1,10 @@
+node_modules
+.git
+.next
+dist
+data
+evals/results
+coverage
+*.log
+.env
+.env.*
