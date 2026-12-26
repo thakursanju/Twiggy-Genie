@@ -57,6 +57,10 @@ export default function HomePage() {
   const [cuisineFilter, setCuisineFilter] = useState("");
   const [recs, setRecs] = useState<{ plan: any; recommendations: any[] } | null>(null);
 
+  // Delivery location state
+  const [deliveryAddress, setDeliveryAddress] = useState("Bengaluru (Home)");
+  const [showLocationModal, setShowLocationModal] = useState(false);
+
   // Chat state
   const [conversationId, setConversationId] = useState<string | undefined>();
   const [conversations, setConversations] = useState<any[]>([]);
@@ -64,7 +68,7 @@ export default function HomePage() {
     {
       role: "assistant",
       content:
-        "Namaste! I'm **Twiggy Genie** — powered by a real authenticated MCP server. Ask in English, Hinglish, or Hindi, use the mic button, or browse restaurants below.",
+        "Namaste! I'm Twiggy Genie — powered by a real authenticated MCP server. Ask in English, Hinglish, or Hindi, use the mic button, or browse restaurants.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -100,6 +104,8 @@ export default function HomePage() {
         if (existing) {
           const me = await apiFetch<{ user: UserProfile }>("/api/me", { token: existing });
           setUser(me.user);
+          const savedAddr = window.localStorage.getItem("twiggy_delivery_address");
+          setDeliveryAddress(savedAddr || `${me.user.city} (Home)`);
           await refreshAll(existing);
         } else {
           const session = await createEvalSession({
@@ -109,6 +115,7 @@ export default function HomePage() {
             budget: 500,
           });
           setUser(session.user);
+          setDeliveryAddress(`${session.user.city} (Home)`);
           await refreshAll(session.token);
         }
       } catch {
@@ -119,6 +126,7 @@ export default function HomePage() {
           budget: 500,
         });
         setUser(session.user);
+        setDeliveryAddress(`${session.user.city} (Home)`);
         await refreshAll(session.token);
       } finally {
         setLoading(false);
@@ -230,7 +238,10 @@ export default function HomePage() {
   async function runPreview() {
     setBusy(true);
     try {
-      const res = await apiFetch("/api/orders/preview", { method: "POST", body: JSON.stringify({}) });
+      const res = await apiFetch("/api/orders/preview", {
+        method: "POST",
+        body: JSON.stringify({ delivery_address: deliveryAddress.trim() || undefined }),
+      });
       setPreview(res.preview);
     } catch (err: any) {
       notify(err.message);
@@ -244,7 +255,11 @@ export default function HomePage() {
     try {
       const res = await apiFetch("/api/orders", {
         method: "POST",
-        body: JSON.stringify({ confirmation_id: confirmationId, reconfirmed_high_value: reconfirmedHighValue }),
+        body: JSON.stringify({
+          confirmation_id: confirmationId,
+          delivery_address: deliveryAddress.trim() || undefined,
+          reconfirmed_high_value: reconfirmedHighValue,
+        }),
       });
       setPreview(null);
       setCart({ items: [], item_count: 0 });
@@ -353,9 +368,16 @@ export default function HomePage() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1 rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-700 md:inline-flex">
-              <MapPin className="h-3 w-3 text-brand-500" />
-              {user?.city} • {user?.diet}
+            <button
+              onClick={() => setShowLocationModal(true)}
+              className="inline-flex max-w-[200px] items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-700 hover:border-brand-500/40 hover:bg-brand-50"
+              title="Change delivery location"
+            >
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-brand-500" />
+              <span className="truncate">{deliveryAddress || user?.city}</span>
+            </button>
+            <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 xl:inline-flex">
+              {user?.diet}
               {user?.budget ? ` • ₹${user.budget}` : ""}
             </span>
             <select
@@ -402,34 +424,40 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Contextual Time/Weather Banner (B4) */}
+      {/* Contextual Time/Weather Banner (B4) — compact for laptop screens */}
       {recs?.recommendations?.length ? (
-        <section className="mx-auto mt-4 max-w-7xl px-4">
-          <div className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-ink-900">
-                <CloudSun className="h-4 w-4 text-brand-500" />
-                <span>{recs.plan.time_label} Picks</span>
-                <span className="font-normal text-stone-500">— {recs.plan.reason}</span>
+        <section className="mx-auto mt-2 max-w-7xl px-4">
+          <div className="rounded-xl border border-stone-200 bg-white px-3 py-2 shadow-sm">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-ink-900">
+                <CloudSun className="h-3.5 w-3.5 shrink-0 text-brand-500" />
+                <span className="shrink-0">{recs.plan.time_label} Picks</span>
+                <span className="truncate font-normal text-stone-500">— {recs.plan.reason}</span>
               </div>
-              <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] text-stone-500">
+              <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-[10px] text-stone-500">
                 {recs.plan.weather.source}
               </span>
             </div>
-            <div className="flex gap-2.5 overflow-x-auto scrollbar-thin pb-1">
+            <div className="flex gap-2 overflow-x-auto scrollbar-thin pb-0.5">
               {recs.recommendations.slice(0, 5).map((r) => (
                 <div
                   key={r.suggestion_key}
-                  className="flex min-w-[200px] flex-col justify-between rounded-xl border border-stone-100 bg-stone-50 p-2.5"
+                  className="flex min-w-[205px] items-center justify-between gap-2 rounded-lg border border-stone-100 bg-stone-50 px-2 py-1.5"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <DishThumb name={r.name} cuisine={r.restaurant_cuisine} vegType={r.veg_type} size="sm" />
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-ink-900">{r.name}</p>
-                        <p className="truncate text-[11px] text-stone-500">{r.restaurant_name}</p>
-                      </div>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <DishThumb name={r.name} cuisine={r.restaurant_cuisine} vegType={r.veg_type} size="sm" />
+                    <div className="min-w-0">
+                      <p className="truncate text-[11px] font-semibold text-ink-900">{r.name}</p>
+                      <p className="truncate text-[10px] text-stone-500">₹{r.price} • {r.restaurant_name}</p>
                     </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      onClick={() => addDish(r.id)}
+                      className="rounded-md bg-brand-500 px-2 py-1 text-[10px] font-semibold text-white hover:bg-brand-600"
+                    >
+                      Add
+                    </button>
                     <button
                       onClick={async () => {
                         await apiFetch("/api/recommendations/dismiss", {
@@ -445,17 +473,7 @@ export default function HomePage() {
                       className="text-stone-400 hover:text-stone-600"
                       aria-label="Dismiss suggestion"
                     >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <p className="mt-1 text-[10px] text-stone-500">{r.why}</p>
-                  <div className="mt-2 flex items-center justify-between">
-                    <span className="text-xs font-bold text-ink-900">₹{r.price}</span>
-                    <button
-                      onClick={() => addDish(r.id)}
-                      className="rounded-lg bg-brand-500 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-brand-600"
-                    >
-                      Add
+                      <X className="h-3 w-3" />
                     </button>
                   </div>
                 </div>
@@ -466,11 +484,11 @@ export default function HomePage() {
       ) : null}
 
       {/* Main Layout */}
-      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-5 lg:grid-cols-[1fr_340px]">
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 py-3 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           {/* CHAT TAB */}
           {tab === "chat" && (
-            <div className="flex h-[680px] flex-col rounded-2xl border border-stone-200 bg-white shadow-sm">
+            <div className="flex h-[calc(100vh-195px)] min-h-[380px] max-h-[600px] flex-col rounded-2xl border border-stone-200 bg-white shadow-sm">
               <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-brand-500" />
@@ -780,11 +798,18 @@ export default function HomePage() {
         </div>
 
         {/* Cart Sidebar */}
-        <div className="lg:sticky lg:top-20 lg:self-start">
+        <div className="lg:sticky lg:top-16 lg:self-start">
           <CartSidebar
             cart={cart}
             preview={preview}
             busy={busy}
+            deliveryAddress={deliveryAddress}
+            onChangeAddress={(addr) => {
+              setDeliveryAddress(addr);
+              if (typeof window !== "undefined") {
+                window.localStorage.setItem("twiggy_delivery_address", addr);
+              }
+            }}
             onUpdateQty={updateQty}
             onClear={clearCart}
             onPreview={runPreview}
@@ -792,6 +817,89 @@ export default function HomePage() {
           />
         </div>
       </main>
+
+      {/* Delivery Location Modal */}
+      {showLocationModal && user && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2 font-bold text-ink-900">
+                <MapPin className="h-4 w-4 text-brand-500" />
+                <span>Set Delivery Location</span>
+              </div>
+              <button onClick={() => setShowLocationModal(false)}>
+                <X className="h-4 w-4 text-stone-500" />
+              </button>
+            </div>
+            <div className="space-y-3 text-sm">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-stone-600">City</label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {CITIES.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => {
+                        setUser({ ...user, city: c });
+                        setDeliveryAddress(`${c} (Home)`);
+                      }}
+                      className={`rounded-lg border py-1.5 text-xs font-semibold ${
+                        user.city === c
+                          ? "border-brand-500 bg-brand-50 text-brand-700"
+                          : "border-stone-200 text-stone-600 hover:bg-stone-50"
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-stone-600">
+                  Full Delivery Address (Flat / Street / Landmark)
+                </label>
+                <input
+                  value={deliveryAddress}
+                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  placeholder="e.g. 42 MG Road, Indiranagar, Bengaluru"
+                  className="h-10 w-full rounded-xl border border-stone-200 px-3 text-xs outline-none focus:border-brand-500"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!navigator.geolocation) {
+                    notify("GPS not supported in this browser.");
+                    return;
+                  }
+                  navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                      const coords = `${user.city} (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`;
+                      setDeliveryAddress(coords);
+                      notify("GPS location captured!");
+                    },
+                    () => notify("Location permission denied.")
+                  );
+                }}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-200 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+              >
+                <MapPin className="h-3.5 w-3.5 text-brand-500" /> Use Current GPS Location
+              </button>
+              <button
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    window.localStorage.setItem("twiggy_delivery_address", deliveryAddress);
+                  }
+                  setShowLocationModal(false);
+                  void savePreferences({ city: user.city });
+                }}
+                className="w-full rounded-xl bg-brand-500 py-2.5 text-sm font-semibold text-white hover:bg-brand-600"
+              >
+                Save Delivery Location
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Preferences Modal */}
       {showPrefs && user && (
