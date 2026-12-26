@@ -2,6 +2,21 @@
 
 Production-quality, evaluation-ready AI food-ordering platform built on the **Model Context Protocol (MCP)** (`@modelcontextprotocol/sdk`), Node.js/Express, Next.js 15, Tailwind CSS, and the official `twiggy_genie_v1` dataset (**120 restaurants**, **3,000 dishes**, **40 eval intents**).
 
+## Live Deployment
+
+- **Backend API:** https://twiggy-genie-api-y6jc.onrender.com
+- **Health Check:** https://twiggy-genie-api-y6jc.onrender.com/health
+- **MCP Streamable HTTP Endpoint:** `https://twiggy-genie-api-y6jc.onrender.com/mcp`
+
+## Future Roadmap
+
+- **WhatsApp Direct Restaurant Ordering:** Allow partner restaurants (for example, *Zaika Corner*) to receive and fulfill confirmed Genie orders directly on their **WhatsApp Business / mobile number** — sending the verified item list, dietary/allergen notes, customer address, and ETA via WhatsApp Cloud API with one-tap accept/dispatch replies.
+- **Phone OTP & WhatsApp Identity (Production Auth):** For real-world customers, layer optional phone-number OTP / WhatsApp-verified login on top of the existing user-profile model (while keeping `POST /api/eval/token` intact for automated MCP evaluation).
+- **UPI & Payment Gateway Integration:** Add Razorpay / UPI checkout with webhook-verified payment status before order confirmation.
+- **Persistent Managed PostgreSQL:** Switch runtime from zero-config SQLite to managed Postgres using `packages/database/schema.postgres.sql` for durable multi-instance hosting.
+- **Live Rider & Restaurant Webhooks:** Replace the deterministic order simulator with real-time kitchen/rider SSE status updates and SMS/WhatsApp notifications.
+- **Richer Regional Voice & Dish Photography:** Expand voice ordering to more Indian languages (Tamil, Telugu, Marathi, Bengali, Kannada) and integrate merchant-uploaded dish photography.
+
 ## Project Structure
 
 ```text
