@@ -11,7 +11,7 @@ Production-quality, evaluation-ready AI food-ordering platform built on the **Mo
 
 ## Future Roadmap
 
-- **WhatsApp Direct Restaurant Ordering:** Allow partner restaurants (for example, *Zaika Corner*) to receive and fulfill confirmed Genie orders directly on their **WhatsApp Business / mobile number** — sending the verified item list, dietary/allergen notes, customer address, and ETA via WhatsApp Cloud API with one-tap accept/dispatch replies.
+- **WhatsApp Direct Restaurant Ordering:** Allow partner restaurants (for example, *Zaika Corner* made by Me and my friend https://github.com/ary4t/zaika-corner) to receive and fulfill confirmed Genie orders directly on their **WhatsApp Business / mobile number** — sending the verified item list, dietary/allergen notes, customer address, and ETA via WhatsApp Cloud API with one-tap accept/dispatch replies.
 - **Phone OTP & WhatsApp Identity (Production Auth):** For real-world customers, layer optional phone-number OTP / WhatsApp-verified login on top of the existing user-profile model (while keeping `POST /api/eval/token` intact for automated MCP evaluation).
 - **UPI & Payment Gateway Integration:** Add Razorpay / UPI checkout with webhook-verified payment status before order confirmation.
 - **Persistent Managed PostgreSQL:** Switch runtime from zero-config SQLite to managed Postgres using `packages/database/schema.postgres.sql` for durable multi-instance hosting.
