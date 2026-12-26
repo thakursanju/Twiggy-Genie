@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@twiggy/shared": ["packages/shared/src/index.ts"],
+      "@twiggy/database": ["packages/database/src/index.ts"],
+      "@twiggy/mcp-server": ["packages/mcp-server/src/index.ts"],
+      "@twiggy/agent": ["packages/agent/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "apps/api/src/**/*.ts",
+    "scripts/**/*.ts",
+    "evals/**/*.ts",
+    "tests/**/*.ts"
+  ]
+}

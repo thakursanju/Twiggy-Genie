@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "paths": {
+      "@twiggy/shared": ["../shared/dist/index.d.ts"],
+      "@twiggy/database": ["../database/dist/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

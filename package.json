@@ -1,0 +1,31 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "db:import": "tsx scripts/import-dataset.ts",
+    "db:validate": "tsx scripts/validate-dataset.ts",
+    "dev": "npm --workspace=apps/api run dev",
+    "dev:api": "npm --workspace=apps/api run dev",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "build": "npm --workspace=packages/shared run build && npm --workspace=packages/database run build && npm --workspace=packages/mcp-server run build && npm --workspace=packages/agent run build && npm --workspace=apps/api run build && npm --workspace=apps/web run build",
+    "typecheck": "tsc -p tsconfig.base.json --noEmit && npm --workspace=apps/web run typecheck",
+    "lint": "tsx scripts/lint-check.ts",
+    "test": "vitest run",
+    "eval": "tsx evals/runner.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
