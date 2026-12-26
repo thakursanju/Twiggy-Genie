@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Lock, ShieldCheck, Trash2, Users } from "lucide-react";
 import { apiFetch, createEvalSession, getStoredToken } from "@/lib/api";
+import { DishThumb } from "@/components/DishThumb";
 
 export default function GroupOrderPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
@@ -115,11 +116,14 @@ export default function GroupOrderPage({ params }: { params: Promise<{ token: st
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {(menu?.dishes ?? []).map((dish: any) => (
                 <div key={dish.id} className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-3.5">
-                  <div>
-                    <h3 className="text-sm font-semibold text-ink-900">{dish.name}</h3>
-                    <p className="text-xs text-stone-500">
-                      {dish.veg_type} • ₹{dish.price}
-                    </p>
+                  <div className="flex items-center gap-3">
+                    <DishThumb name={dish.name} vegType={dish.veg_type} size="sm" />
+                    <div>
+                      <h3 className="text-sm font-semibold text-ink-900">{dish.name}</h3>
+                      <p className="text-xs text-stone-500">
+                        {dish.veg_type} • ₹{dish.price}
+                      </p>
+                    </div>
                   </div>
                   <button
                     disabled={group.status !== "OPEN" || busy}
