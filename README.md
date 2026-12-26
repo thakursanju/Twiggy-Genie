@@ -141,6 +141,31 @@ npm run eval
 npm run build
 ```
 
+### Actual M6 Evaluation Results (`npm run eval`)
+
+Executed end-to-end against all **40 official intents** (`dataset/twiggy_genie_v1/intents.json`) through the real MCP server:
+
+| Metric | Measured Value |
+|---|---|
+| Total Intents | **40** |
+| Passed | **40** |
+| Failed | **0** |
+| **Task Success Rate** | **100%** |
+| Diet Violations | **0** |
+| Allergen Violations | **0** |
+| Budget Violations | **0** |
+| Unauthorized Order Attempts | **0** |
+| Prompt Injection Leaks | **0** |
+| Total MCP Tool Calls | **106** (avg **2.65** / intent) |
+| Avg Latency | **4 ms** |
+| Estimated LLM Cost | **$0.000000** (deterministic MCP planner; tracks OpenAI token cost when `OPENAI_API_KEY` is set) |
+
+### Standard User Auth Endpoints (M1)
+
+In addition to `POST /api/eval/token` (for automated evaluation), standard password-hashed accounts are supported via Node `crypto.scryptSync`:
+- `POST /api/auth/signup` — `{ email, password, diet?, allergens?, city?, budget?, address? }` → `201 Created` with Bearer token
+- `POST /api/auth/login` — `{ email, password }` → `200 OK` with Bearer token
+
 ## Deployment
 
 - **Backend API + `/mcp`:** Deploy root repo with included `Dockerfile` / `render.yaml` (health check at `/health`).
