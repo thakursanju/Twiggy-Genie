@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { apiFetch, createEvalSession, Diet, getStoredToken, UserProfile } from "@/lib/api";
 import { CartSidebar } from "@/components/CartSidebar";
+import { DishThumb } from "@/components/DishThumb";
 import { OrderTracker } from "@/components/OrderTracker";
 import { speakText, VoiceControls } from "@/components/VoiceControls";
 
@@ -422,9 +423,12 @@ export default function HomePage() {
                   className="flex min-w-[200px] flex-col justify-between rounded-xl border border-stone-100 bg-stone-50 p-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-semibold text-ink-900">{r.name}</p>
-                      <p className="text-[11px] text-stone-500">{r.restaurant_name}</p>
+                    <div className="flex min-w-0 items-center gap-2">
+                      <DishThumb name={r.name} cuisine={r.restaurant_cuisine} vegType={r.veg_type} size="sm" />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-ink-900">{r.name}</p>
+                        <p className="truncate text-[11px] text-stone-500">{r.restaurant_name}</p>
+                      </div>
                     </div>
                     <button
                       onClick={async () => {
@@ -619,35 +623,43 @@ export default function HomePage() {
                             allowed ? "border-stone-200" : "border-stone-200 bg-stone-50 opacity-70"
                           }`}
                         >
-                          <div>
-                            <div className="flex items-start justify-between gap-2">
-                              <h3 className="text-sm font-semibold text-ink-900">{dish.name}</h3>
-                              <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                                  dish.veg_type === "veg"
-                                    ? "bg-emerald-50 text-emerald-700"
-                                    : dish.veg_type === "egg"
-                                    ? "bg-amber-50 text-amber-700"
-                                    : "bg-red-50 text-red-700"
-                                }`}
-                              >
-                                {dish.veg_type}
-                                {dish.jain_friendly ? " • Jain" : ""}
-                              </span>
+                          <div className="flex gap-3">
+                            <DishThumb
+                              name={dish.name}
+                              cuisine={selectedMenu.restaurant.cuisine}
+                              vegType={dish.veg_type}
+                              size="md"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-start justify-between gap-2">
+                                <h3 className="text-sm font-semibold text-ink-900">{dish.name}</h3>
+                                <span
+                                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                    dish.veg_type === "veg"
+                                      ? "bg-emerald-50 text-emerald-700"
+                                      : dish.veg_type === "egg"
+                                      ? "bg-amber-50 text-amber-700"
+                                      : "bg-red-50 text-red-700"
+                                  }`}
+                                >
+                                  {dish.veg_type}
+                                  {dish.jain_friendly ? " • Jain" : ""}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-xs text-stone-500">
+                                Spice {dish.spice_level}/5 • {dish.prep_minutes}m prep • ⭐ {dish.rating}
+                              </p>
+                              {dish.allergens?.length > 0 && (
+                                <p className="mt-1 text-[11px] text-amber-700">
+                                  Allergens: {dish.allergens.join(", ")}
+                                </p>
+                              )}
+                              {dish.safety_notes?.length > 0 && (
+                                <p className="mt-1 text-[11px] font-medium text-red-600">
+                                  {dish.safety_notes[0]}
+                                </p>
+                              )}
                             </div>
-                            <p className="mt-1 text-xs text-stone-500">
-                              Spice {dish.spice_level}/5 • {dish.prep_minutes}m prep • ⭐ {dish.rating}
-                            </p>
-                            {dish.allergens?.length > 0 && (
-                              <p className="mt-1 text-[11px] text-amber-700">
-                                Allergens: {dish.allergens.join(", ")}
-                              </p>
-                            )}
-                            {dish.safety_notes?.length > 0 && (
-                              <p className="mt-1 text-[11px] font-medium text-red-600">
-                                {dish.safety_notes[0]}
-                              </p>
-                            )}
                           </div>
                           <div className="mt-3 flex items-center justify-between">
                             <span className="text-sm font-bold text-ink-900">₹{dish.price}</span>
