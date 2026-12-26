@@ -19,7 +19,7 @@ import {
   UserProfile,
 } from "@twiggy/shared";
 import { AppDatabase, withTransaction } from "./db.js";
-import { computeCartHash, generateId, generateOpaqueToken, hashToken } from "./security.js";
+import { computeCartHash, generateId, generateOpaqueToken, hashPassword, hashToken, verifyPassword } from "./security.js";
 
 export class AppError extends Error {
   constructor(
@@ -248,6 +248,63 @@ export class CommerceService {
     this.db
       .prepare(`UPDATE api_tokens SET revoked_at = ? WHERE token_hash = ?`)
       .run(new Date().toISOString(), tokenHash);
+  }
+
+  signupAccount(params: {
+    email: string;
+    password: string;
+    diet?: Diet;
+    allergens?: string[];
+    city?: string;
+    budget?: number;
+    address?: string;
+  }) {
+    const email = params.email.trim().toLowerCase();
+    const existing = this.db.prepare(`SELECT user_id FROM auth_accounts WHERE email = ?`).get(email);
+    if (existing) {
+      throw new AppError("EMAIL_EXISTS", "An account with this email already exists.", 409);
+    }
+    const created = this.createEvalUserAndToken({
+      diet: params.diet ?? "veg",
+      allergens: params.allergens ?? [],
+      city: params.city ?? "Bengaluru",
+      budget: params.budget,
+    });
+    const passwordHash = hashPassword(params.password);
+    this.db
+      .prepare(
+        `INSERT INTO auth_accounts (email, user_id, password_hash, address, created_at) VALUES (?, ?, ?, ?, ?)`
+      )
+      .run(email, created.user_id, passwordHash, params.address?.trim() ?? "", new Date().toISOString());
+    return { ...created, email, address: params.address?.trim() ?? "" };
+  }
+
+  loginAccount(emailInput: string, password: string) {
+    const email = emailInput.trim().toLowerCase();
+    const row = this.db
+      .prepare(`SELECT user_id, password_hash, address FROM auth_accounts WHERE email = ?`)
+      .get(email) as { user_id: string; password_hash: string; address: string } | undefined;
+    if (!row || !verifyPassword(password, row.password_hash)) {
+      throw new AppError("INVALID_CREDENTIALS", "Invalid email or password.", 401);
+    }
+    const user = this.getUser(row.user_id);
+    const rawToken = generateOpaqueToken("tg");
+    const tokenHash = hashToken(rawToken);
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + this.tokenTtlHours * 3600 * 1000).toISOString();
+    this.db
+      .prepare(`INSERT INTO api_tokens (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)`)
+      .run(tokenHash, user.id, now.toISOString(), expiresAt);
+    return {
+      token: rawToken,
+      token_type: "Bearer" as const,
+      user_id: user.id,
+      email,
+      address: row.address,
+      expires_at: expiresAt,
+      preferences: { diet: user.diet, allergens: user.allergens, city: user.city, budget: user.budget },
+      user,
+    };
   }
 
   getUser(userId: string): UserProfile {
