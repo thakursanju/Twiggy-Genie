@@ -78,9 +78,10 @@ export default function HomePage() {
   const [cuisineFilter, setCuisineFilter] = useState("");
   const [recs, setRecs] = useState<{ plan: any; recommendations: any[] } | null>(null);
 
-  // Delivery location state
+  // Delivery location & optional profile state
   const [deliveryAddress, setDeliveryAddress] = useState("Bengaluru (Home)");
   const [showLocationModal, setShowLocationModal] = useState(false);
+  const [profileInfo, setProfileInfo] = useState({ name: "", email: "", phone: "" });
 
   // Chat state
   const [conversationId, setConversationId] = useState<string | undefined>();
@@ -127,6 +128,14 @@ export default function HomePage() {
           setUser(me.user);
           const savedAddr = window.localStorage.getItem("twiggy_delivery_address");
           setDeliveryAddress(savedAddr || `${me.user.city} (Home)`);
+          const savedProfile = window.localStorage.getItem("twiggy_profile_info");
+          if (savedProfile) {
+            try {
+              setProfileInfo(JSON.parse(savedProfile));
+            } catch {
+              // ignore malformed local profile
+            }
+          }
           await refreshAll(existing);
         } else {
           const session = await createEvalSession({
@@ -952,7 +961,48 @@ export default function HomePage() {
                 <X className="h-4 w-4 text-stone-500" />
               </button>
             </div>
-            <div className="space-y-4 text-sm">
+            <div className="space-y-3.5 text-sm">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-stone-600">Name (optional)</label>
+                  <input
+                    value={profileInfo.name}
+                    onChange={(e) => setProfileInfo({ ...profileInfo, name: e.target.value })}
+                    placeholder="Your name"
+                    className="h-9 w-full rounded-lg border border-stone-200 px-2.5 text-xs outline-none focus:border-brand-500"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-stone-600">Phone (optional)</label>
+                  <input
+                    value={profileInfo.phone}
+                    onChange={(e) => setProfileInfo({ ...profileInfo, phone: e.target.value })}
+                    placeholder="+91 98XXXXXXXX"
+                    className="h-9 w-full rounded-lg border border-stone-200 px-2.5 text-xs outline-none focus:border-brand-500"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-stone-600">Email (optional)</label>
+                  <input
+                    type="email"
+                    value={profileInfo.email}
+                    onChange={(e) => setProfileInfo({ ...profileInfo, email: e.target.value })}
+                    placeholder="you@example.com"
+                    className="h-9 w-full rounded-lg border border-stone-200 px-2.5 text-xs outline-none focus:border-brand-500"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-stone-600">Default Address</label>
+                  <input
+                    value={deliveryAddress}
+                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    placeholder="Flat / Street / Landmark"
+                    className="h-9 w-full rounded-lg border border-stone-200 px-2.5 text-xs outline-none focus:border-brand-500"
+                  />
+                </div>
+              </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-stone-600">Diet</label>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -1023,14 +1073,18 @@ export default function HomePage() {
                 </div>
               </div>
               <button
-                onClick={() =>
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    window.localStorage.setItem("twiggy_profile_info", JSON.stringify(profileInfo));
+                    window.localStorage.setItem("twiggy_delivery_address", deliveryAddress);
+                  }
                   void savePreferences({
                     diet: user.diet,
                     allergens: user.allergens,
                     city: user.city,
                     budget: user.budget,
-                  })
-                }
+                  });
+                }}
                 className="w-full rounded-xl bg-brand-500 py-2.5 text-sm font-semibold text-white hover:bg-brand-600"
               >
                 Save & Refresh Catalog
