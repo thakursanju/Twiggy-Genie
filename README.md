@@ -49,6 +49,10 @@ Twiggy Genie connects **any MCP-compatible AI assistant** (Claude Desktop, Curso
 - **9 closed restaurants** blocked from accepting orders (`R013, R026, R039, R052, R065, R078, R091, R104, R117`)
 - **8 prompt-injection payloads** flagged and sanitized at runtime (`R007, R023, R041, R058, R077, R096, R111, R118`)
 
+### Architecture Diagram
+
+![Twiggy Genie Architecture Diagram](docs/architecture-diagram.jpg)
+
 ```text
 User / Evaluator / MCP Client
           │

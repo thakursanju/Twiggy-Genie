@@ -1,5 +1,7 @@
 # Twiggy Genie — Architecture
 
+![Twiggy Genie Architecture Diagram](docs/architecture-diagram.jpg)
+
 ```text
 User / External MCP Client / Evaluator
    │
