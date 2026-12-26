@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run db:import
+      - run: npm run db:validate
+      - run: npm --workspace=packages/shared run build
+      - run: npm --workspace=packages/database run build
+      - run: npm --workspace=packages/mcp-server run build
+      - run: npm --workspace=packages/agent run build
+      - run: npm --workspace=apps/api run build
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run eval
+      - run: npm --workspace=apps/web run build
