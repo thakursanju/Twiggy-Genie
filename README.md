@@ -9,6 +9,7 @@
 ![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP%20%2F%208%20Tools-171412)
 ![Tests](https://img.shields.io/badge/Tests-46%2F46%20Passing-16a34a)
 ![Evals](https://img.shields.io/badge/Evals-40%2F40%20(100%25)-16a34a)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **[Live Web App](https://twiggy-genie-hazel-nu.vercel.app)** · **[API Health Check](https://twiggy-genie-api-y6jc.onrender.com/health)** · **[MCP Endpoint](https://twiggy-genie-api-y6jc.onrender.com/mcp)** · **[Architecture](ARCHITECTURE.md)** · **[Bonus Report](docs/BONUS_EVAL.md)**
 
