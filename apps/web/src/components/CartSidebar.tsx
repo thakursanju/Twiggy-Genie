@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
+import { MapPin, Minus, Plus, ShieldCheck, ShoppingBag, Trash2 } from "lucide-react";
 
 interface CartSidebarProps {
   cart: any;
   preview: any;
   busy: boolean;
+  deliveryAddress: string;
+  onChangeAddress: (address: string) => void;
   onUpdateQty: (dishId: string, qty: number) => void;
   onClear: () => void;
   onPreview: () => void;
@@ -17,6 +19,8 @@ export function CartSidebar({
   cart,
   preview,
   busy,
+  deliveryAddress,
+  onChangeAddress,
   onUpdateQty,
   onClear,
   onPreview,
@@ -45,8 +49,21 @@ export function CartSidebar({
         )}
       </div>
 
+      <div className="border-b border-stone-100 bg-stone-50/70 px-3.5 py-2.5">
+        <label className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-stone-500">
+          <MapPin className="h-3 w-3 text-brand-500" />
+          Deliver to
+        </label>
+        <input
+          value={deliveryAddress}
+          onChange={(e) => onChangeAddress(e.target.value)}
+          placeholder="Flat / street / landmark…"
+          className="h-8 w-full rounded-lg border border-stone-200 bg-white px-2.5 text-xs outline-none focus:border-brand-500"
+        />
+      </div>
+
       {items.length === 0 ? (
-        <div className="px-4 py-10 text-center text-sm text-stone-400">
+        <div className="px-4 py-8 text-center text-xs text-stone-400">
           Cart is empty. Ask Genie or pick dishes from a restaurant menu.
         </div>
       ) : (
