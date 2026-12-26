@@ -76,6 +76,41 @@ describe("Twiggy Genie API, Security & MCP Integration", () => {
     expect(afterRevoke.status).toBe(401);
   });
 
+  it("M1: supports email/password signup and login with scrypt hashing", async () => {
+    const signup = await fetch(`${baseUrl}/api/auth/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "demo@twiggy.app",
+        password: "strongpassword123",
+        diet: "veg",
+        city: "Bengaluru",
+        address: "12 MG Road, Bengaluru",
+        budget: 450,
+      }),
+    });
+    expect(signup.status).toBe(201);
+    const created = await signup.json();
+    expect(created.token).toMatch(/^tg_/);
+    expect(created.address).toBe("12 MG Road, Bengaluru");
+
+    const badLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "demo@twiggy.app", password: "wrongpassword" }),
+    });
+    expect(badLogin.status).toBe(401);
+
+    const login = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "demo@twiggy.app", password: "strongpassword123" }),
+    });
+    expect(login.status).toBe(200);
+    const logged = await login.json();
+    expect(logged.user_id).toBe(created.user_id);
+  });
+
   it("M5: enforces veg, jain, eggetarian, and allergen blocking server-side", async () => {
     const veg = await issueToken({ diet: "veg", allergens: [], city: "Bengaluru" });
     // D0002 is Chettinad Chicken (nonveg)
