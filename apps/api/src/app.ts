@@ -119,6 +119,26 @@ export function createApp(options: { db: AppDatabase; commerce?: CommerceService
     }
   }
 
+  // ---- Root Endpoint ----
+  app.get("/", (_req, res) => {
+    res.json({
+      service: "twiggy-genie-api",
+      status: "ok",
+      web_app: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+      endpoints: {
+        health: "/health",
+        eval_token: "POST /api/eval/token",
+        mcp: "POST /mcp",
+        chat: "POST /api/chat",
+        restaurants: "GET /api/restaurants",
+        cart: "GET /api/cart",
+        orders: "GET /api/orders",
+        groups: "POST /api/groups",
+        recommendations: "GET /api/recommendations",
+      },
+    });
+  });
+
   // ---- Health Check ----
   app.get("/health", (_req, res) => {
     const restCount = (db.prepare(`SELECT COUNT(*) AS c FROM restaurants`).get() as { c: number }).c;
