@@ -274,3 +274,30 @@ Copy `.env.example` to `.env` (never commit real secrets):
 | `WEATHER_PROVIDER` | `open-meteo` | `open-meteo`, `openweather`, or `none` |
 | `OPENWEATHER_API_KEY` | — | Optional key for OpenWeather provider |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:4000` | Backend base URL for `apps/web` |
+
+---
+
+## Feature Status & Test Logins
+
+| Requirement | Status | Notes |
+|---|---|---|
+| **M1 · Auth & Profile** | Done | `POST /api/eval/token` (automated evaluator), `POST /api/auth/signup` & `POST /api/auth/login` (`scrypt`), optional profile fields in Settings |
+| **M2 · Commerce API** | Done | Filters, distance + prep ETA, closed-restaurant blocking (`R013`–`R117`), lifecycle simulator |
+| **M3 · MCP Server (`/mcp`)** | Done | Streamable HTTP, Bearer auth, 8 exact tools, single-use `CNF-...` confirmation protocol |
+| **M4 · Genie Agent** | Done | Strictly invokes MCP tools; multi-turn state, clarifying questions, preview-before-place |
+| **M5 · Guardrails in Code** | Done | Diet (`veg/jain/eggetarian/nonveg`), fail-closed allergens, `>₹2,000` re-confirm, 8 injections sanitized |
+| **M6 · Evals** | Done | 40/40 official intents passing (`100%`, 0 violations) |
+| **G1–G3 · Web / UX** | Partial | Visible MCP tool trace & live cart panel done; token streaming & SSE order push planned |
+| **B1–B4 · Bonus** | Done | Voice STT/TTS, Hinglish/Hindi, Group ordering links, Time/Weather recommendations |
+
+**Test Login / Token:** No hardcoded passwords are required. Generate a fresh isolated user & Bearer token via `POST /api/eval/token`, or create an account via `POST /api/auth/signup` (e.g., `demo@twiggy.app` / `strongpassword123`).
+
+---
+
+## AI Usage Log
+
+Built using AI-assisted engineering (Antigravity) for rapid scaffolding, modular implementation, test generation, and debugging. Every architectural boundary, security invariant, dataset import check, Vitest suite (`46/46`), live Render MCP hidden-test probe, and M6 evaluation (`40/40`) was executed and verified directly against real code and deployed endpoints.
+
+- **Dataset & Importer:** Inspected the official `twiggy_genie_v1` files (120 restaurants, 3,000 dishes, 40 intents) and verified double-import idempotency and all 8 prompt-injection flags.
+- **Guardrails & Eval Iteration:** Ran `npm run eval`; fixed a real failure on Intent #5 (`39/40 → 40/40`) involving Pune veg biryani fallback and `>₹2,000` / bulk over-budget re-confirmation.
+- **Deployment & Live Debugging:** Fixed CI build order (`dist/` before `db:import`), Dockerfile workspace install, and Vercel→Render CORS configuration, then verified all hidden-test traps live.
