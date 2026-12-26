@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: twiggy-genie-api
+    env: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: CORS_ORIGIN
+        sync: false
+      - key: TOKEN_SECRET
+        generateValue: true
+      - key: WEATHER_PROVIDER
+        value: open-meteo
+      - key: OPENAI_API_KEY
+        sync: false
