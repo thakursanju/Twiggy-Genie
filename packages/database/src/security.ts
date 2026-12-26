@@ -12,6 +12,21 @@ export function hashToken(rawToken: string): string {
   return crypto.createHash("sha256").update(rawToken).digest("hex");
 }
 
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${derived}`;
+}
+
+export function verifyPassword(password: string, stored: string): boolean {
+  const [salt, keyHex] = stored.split(":");
+  if (!salt || !keyHex) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const key = Buffer.from(keyHex, "hex");
+  if (derived.length !== key.length) return false;
+  return crypto.timingSafeEqual(derived, key);
+}
+
 export function computeCartHash(payload: {
   user_id: string;
   restaurant_id: string;
