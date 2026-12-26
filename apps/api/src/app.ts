@@ -78,12 +78,24 @@ export function createApp(options: { db: AppDatabase; commerce?: CommerceService
 
   const allowedOrigins = (process.env.CORS_ORIGIN ?? "*")
     .split(",")
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/\/$/, ""))
     .filter(Boolean);
 
   app.use(
     cors({
-      origin: allowedOrigins.includes("*") ? true : allowedOrigins,
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.includes("*")) return callback(null, true);
+        const cleanOrigin = origin.replace(/\/$/, "");
+        if (
+          allowedOrigins.includes(cleanOrigin) ||
+          cleanOrigin === "https://twiggy-genie-hazel-nu.vercel.app" ||
+          /^http:\/\/localhost:\d+$/.test(cleanOrigin)
+        ) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      },
       credentials: true,
       exposedHeaders: ["mcp-session-id"],
     })
