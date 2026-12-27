@@ -558,20 +558,6 @@ export default function HomePage() {
                     >
                       {renderFormattedText(m.content)}
                     </div>
-                    {m.tool_calls && m.tool_calls.length > 0 && (
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {m.tool_calls.map((tc, i) => (
-                          <span
-                            key={i}
-                            className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
-                              tc.ok ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"
-                            }`}
-                          >
-                            MCP: {tc.tool} ({tc.duration_ms}ms)
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 ))}
                 {messages.length === 1 && !busy && (
